@@ -136,9 +136,11 @@ class IncidenteListSerializer(serializers.ModelSerializer):
 
     def get_brigadas_asignadas(self, obj):
         try:
-            asignaciones = obj.asignaciones_brigadas.exclude(
-                estado__in=['finalizada', 'cancelada']
-            ).select_related('brigada')
+            # Usar la caché de prefetch_related sin lanzar nuevas consultas SQL (elimina N+1)
+            asignaciones = [
+                a for a in obj.asignaciones_brigadas.all()
+                if a.estado not in ('finalizada', 'cancelada')
+            ]
             return [
                 {
                     'id_brigada': a.brigada.id_brigada,
@@ -153,34 +155,38 @@ class IncidenteListSerializer(serializers.ModelSerializer):
         except Exception:
             return []
 
+    def _resolve_evidencia_url(self, ev):
+        if not ev:
+            return None
+        if ev.archivo:
+            request = self.context.get('request')
+            if request:
+                return request.build_absolute_uri(ev.archivo.url)
+            return ev.archivo.url
+        if ev.uri_archivo and ev.uri_archivo.startswith('http'):
+            return ev.uri_archivo
+        return None
+
     def get_fotografia_url(self, obj):
         try:
-            vinculo = obj.vinculos_reporte.select_related('reporte').prefetch_related('reporte__evidencias').first()
-            if vinculo and vinculo.reporte:
-                ev = vinculo.reporte.evidencias.filter(tipo='fotografia').first() or vinculo.reporte.evidencias.first()
-                if ev and ev.archivo:
-                    request = self.context.get('request')
-                    if request:
-                        return request.build_absolute_uri(ev.archivo.url)
-                    return ev.archivo.url
-                elif ev and ev.uri_archivo and ev.uri_archivo.startswith('http'):
-                    return ev.uri_archivo
+            # Iterar en memoria sobre vinculos_reporte y evidencias ya prefetched (0 consultas extra)
+            vinculos = list(obj.vinculos_reporte.all())
+            if vinculos and vinculos[0].reporte:
+                evidencias = list(vinculos[0].reporte.evidencias.all())
+                ev = next((e for e in evidencias if e.tipo == 'fotografia'), None) or (evidencias[0] if evidencias else None)
+                return self._resolve_evidencia_url(ev)
         except Exception:
             pass
         return None
 
     def get_video_url(self, obj):
         try:
-            for vinculo in obj.vinculos_reporte.select_related('reporte').prefetch_related('reporte__evidencias').all():
+            for vinculo in obj.vinculos_reporte.all():
                 if vinculo.reporte:
-                    ev = vinculo.reporte.evidencias.filter(tipo='video').first()
-                    if ev and ev.archivo:
-                        request = self.context.get('request')
-                        if request:
-                            return request.build_absolute_uri(ev.archivo.url)
-                        return ev.archivo.url
-                    elif ev and ev.uri_archivo and ev.uri_archivo.startswith('http'):
-                        return ev.uri_archivo
+                    ev = next((e for e in vinculo.reporte.evidencias.all() if e.tipo == 'video'), None)
+                    url = self._resolve_evidencia_url(ev)
+                    if url:
+                        return url
         except Exception:
             pass
         return None

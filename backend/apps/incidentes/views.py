@@ -34,6 +34,20 @@ class IncidenteViewSet(viewsets.ModelViewSet):
     filterset_fields = ['estado', 'prioridad', 'tipo_incendio', 'distrito', 'comunidad']
     search_fields = ['codigo', 'titulo', 'resumen']
 
+    def get_queryset(self):
+        base = Incidente.objects.select_related('distrito', 'comunidad', 'creado_por').order_by('-creado_en')
+        if self.action == 'list':
+            return base.prefetch_related(
+                'asignaciones_brigadas__brigada',
+                'vinculos_reporte__reporte__evidencias',
+            )
+        return base.prefetch_related(
+            'asignaciones_brigadas__brigada',
+            'acciones',
+            'historial_estados',
+            'vinculos_reporte__reporte__evidencias',
+        )
+
     def get_serializer_class(self):
         if self.action == 'list':
             return IncidenteListSerializer

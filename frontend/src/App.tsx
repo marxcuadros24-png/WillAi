@@ -1,17 +1,17 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { CheckCircle, X, Send, MapPin, Crosshair, Plus, Flame, Shield, CheckCircle2, AlertTriangle, Megaphone, Home } from 'lucide-react';
 import { AuthProvider } from './context/AuthContext';
 import { ProtectedRoute } from './components/ProtectedRoute';
-import { Layout } from './components/Layout';
-
-import { PanelPage } from './pages/PanelPage';
-import { MapaPage } from './pages/MapaPage';
-import { IncidentesPage } from './pages/IncidentesPage';
-import { ReportesPage } from './pages/ReportesPage';
-import { SatelitesPage } from './pages/SatelitesPage';
-import { PortalPublicoPage } from './pages/PortalPublicoPage';
 import { LandingPage } from './pages/LandingPage';
+
+const Layout = lazy(() => import('./components/Layout').then((m) => ({ default: m.Layout })));
+const PanelPage = lazy(() => import('./pages/PanelPage').then((m) => ({ default: m.PanelPage })));
+const MapaPage = lazy(() => import('./pages/MapaPage').then((m) => ({ default: m.MapaPage })));
+const IncidentesPage = lazy(() => import('./pages/IncidentesPage').then((m) => ({ default: m.IncidentesPage })));
+const ReportesPage = lazy(() => import('./pages/ReportesPage').then((m) => ({ default: m.ReportesPage })));
+const SatelitesPage = lazy(() => import('./pages/SatelitesPage').then((m) => ({ default: m.SatelitesPage })));
+const PortalPublicoPage = lazy(() => import('./pages/PortalPublicoPage').then((m) => ({ default: m.PortalPublicoPage })));
 
 import type { AppContextType } from './context/AppContext';
 import {
@@ -266,12 +266,20 @@ export const App: React.FC = () => {
   const isPollingRef = React.useRef<boolean>(false);
 
   useEffect(() => {
-    loadAllData();
+    const isTacticalRoute = () => {
+      if (typeof window === 'undefined') return false;
+      const p = window.location.pathname;
+      return p !== '/' && p !== '/publico' && p !== '/login';
+    };
 
-    // Consulta específica de novedades de incidentes evitando solicitudes simultáneas (Requisito 7)
+    if (isTacticalRoute()) {
+      loadAllData();
+    }
+
     const interval = setInterval(async () => {
       if (isPollingRef.current) return;
       if (typeof document !== 'undefined' && document.hidden) return;
+      if (!isTacticalRoute()) return;
 
       isPollingRef.current = true;
       try {
@@ -290,7 +298,7 @@ export const App: React.FC = () => {
       } finally {
         isPollingRef.current = false;
       }
-    }, 8000);
+    }, 15000);
 
     return () => clearInterval(interval);
   }, []);
@@ -832,6 +840,13 @@ export const App: React.FC = () => {
           </div>
         )}
 
+        <Suspense
+          fallback={
+            <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#030712', color: '#94a3b8', fontSize: '14px' }}>
+              Cargando módulo WillAI...
+            </div>
+          }
+        >
         <Routes>
           {/* Ruta Principal: Landing Page Oficial NASA Space Apps */}
           <Route path="/" element={<LandingPage />} />
@@ -858,6 +873,7 @@ export const App: React.FC = () => {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>
+        </Suspense>
 
         {/* ========================================================
             MODALES GLOBALES DE ACCIONES TÁCTICAS

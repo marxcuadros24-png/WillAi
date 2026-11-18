@@ -60,7 +60,8 @@ class ReporteSerializer(serializers.ModelSerializer):
     validaciones = ValidacionReporteSerializer(many=True, read_only=True)
 
     def get_fotografia_url(self, obj):
-        ev = obj.evidencias.filter(tipo='fotografia').first() or obj.evidencias.first()
+        evidencias = list(obj.evidencias.all())
+        ev = next((e for e in evidencias if e.tipo == 'fotografia'), None) or (evidencias[0] if evidencias else None)
         if ev and ev.archivo:
             request = self.context.get('request')
             if request:
@@ -71,7 +72,7 @@ class ReporteSerializer(serializers.ModelSerializer):
         return None
 
     def get_video_url(self, obj):
-        ev = obj.evidencias.filter(tipo='video').first()
+        ev = next((e for e in obj.evidencias.all() if e.tipo == 'video'), None)
         if ev and ev.archivo:
             request = self.context.get('request')
             if request:
@@ -165,7 +166,8 @@ class CrearReporteSerializer(serializers.ModelSerializer):
     )
 
     def get_fotografia_url(self, obj):
-        ev = obj.evidencias.filter(tipo='fotografia').first() or obj.evidencias.first()
+        evidencias = list(obj.evidencias.all())
+        ev = next((e for e in evidencias if e.tipo == 'fotografia'), None) or (evidencias[0] if evidencias else None)
         if ev and ev.archivo:
             request = self.context.get('request')
             if request:
@@ -176,7 +178,7 @@ class CrearReporteSerializer(serializers.ModelSerializer):
         return None
 
     def get_video_url(self, obj):
-        ev = obj.evidencias.filter(tipo='video').first()
+        ev = next((e for e in obj.evidencias.all() if e.tipo == 'video'), None)
         if ev and ev.archivo:
             request = self.context.get('request')
             if request:

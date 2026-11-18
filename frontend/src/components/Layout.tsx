@@ -38,6 +38,13 @@ export const Layout: React.FC<LayoutProps> = ({ context }) => {
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(true);
   const [currentTime, setCurrentTime] = useState<string>('');
 
+  // Cargar datos operativos al entrar al Centro de Mando Táctico (si se ingresó desde la Landing Page)
+  useEffect(() => {
+    if (incidentes.length === 0) {
+      onRefreshData();
+    }
+  }, []);
+
   // Reloj en tiempo real (Coracora / Perú UTC-5)
   useEffect(() => {
     const updateClock = () => {

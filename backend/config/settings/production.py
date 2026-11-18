@@ -33,8 +33,9 @@ if 'default' in DATABASES:
     # 2. Desactivar server-side cursors (requerido para PgBouncer / Supabase Connection Pooler)
     DATABASES['default']['DISABLE_SERVER_SIDE_CURSORS'] = True
     
-    # 3. Cerrar conexiones al terminar cada request (evita agotar el pool de conexiones de Supabase)
-    DATABASES['default']['CONN_MAX_AGE'] = 0
+    # 3. Reutilizar conexiones SSL al pooler de Supabase por 60s (elimina 200-500ms de handshake por request)
+    DATABASES['default']['CONN_MAX_AGE'] = 60
+    DATABASES['default']['CONN_HEALTH_CHECKS'] = True
 
 # Celery síncrono para despliegues serverless o free tier sin Redis dedicado
 CELERY_TASK_ALWAYS_EAGER = env.bool('CELERY_TASK_ALWAYS_EAGER', default=True)

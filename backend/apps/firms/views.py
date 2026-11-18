@@ -163,31 +163,51 @@ class DeteccionSatelitalViewSet(viewsets.ReadOnlyModelViewSet):
         Retorna la colección GeoJSON con los rastros de fuego fusionados por día y proximidad
         (Multi-Sensor MODIS + VIIRS disueltos sin solapamientos).
         """
-        qs = self.get_queryset()
+        from django.core.cache import cache
         dist_m = float(request.query_params.get('distancia_rastro', 1200.0))
-        geojson_data = fusionar_rastros_por_dia_y_proximidad(qs, distancia_rastro_m=dist_m)
-        return Response(geojson_data)
+        cache_key = f"firms:rastros:{request.META.get('QUERY_STRING', '')}"
+        geojson_data = cache.get(cache_key)
+        if geojson_data is None:
+            qs = self.get_queryset()
+            geojson_data = fusionar_rastros_por_dia_y_proximidad(qs, distancia_rastro_m=dist_m)
+            cache.set(cache_key, geojson_data, timeout=300)
+        resp = Response(geojson_data)
+        resp['Cache-Control'] = 'public, max-age=180'
+        return resp
 
     @action(detail=False, methods=['get'])
     def geojson_pixeles(self, request):
         """
         Retorna la colección GeoJSON con las huellas poligonales reales de cada foco individual (VIIRS/MODIS).
         """
-        qs = self.get_queryset()
-        geojson_data = construir_geojson_pixeles(qs)
-        return Response(geojson_data)
+        from django.core.cache import cache
+        cache_key = f"firms:pixeles:{request.META.get('QUERY_STRING', '')}"
+        geojson_data = cache.get(cache_key)
+        if geojson_data is None:
+            qs = self.get_queryset()
+            geojson_data = construir_geojson_pixeles(qs)
+            cache.set(cache_key, geojson_data, timeout=300)
+        resp = Response(geojson_data)
+        resp['Cache-Control'] = 'public, max-age=180'
+        return resp
 
     @action(detail=False, methods=['get'])
     def geojson_cicatrices(self, request):
         """
         Retorna las isócronas y cicatrices consolidadas de áreas quemadas detectadas.
         """
-        qs = self.get_queryset()
-        geojson_isocronas, geojson_cicatrices = reconstruir_isocronas_y_cicatrices(qs)
+        from django.core.cache import cache
         tipo = request.query_params.get('tipo', 'cicatrices')
-        if tipo == 'isocronas':
-            return Response(geojson_isocronas)
-        return Response(geojson_cicatrices)
+        cache_key = f"firms:cicatrices:{tipo}:{request.META.get('QUERY_STRING', '')}"
+        data = cache.get(cache_key)
+        if data is None:
+            qs = self.get_queryset()
+            geojson_isocronas, geojson_cicatrices = reconstruir_isocronas_y_cicatrices(qs)
+            data = geojson_isocronas if tipo == 'isocronas' else geojson_cicatrices
+            cache.set(cache_key, data, timeout=300)
+        resp = Response(data)
+        resp['Cache-Control'] = 'public, max-age=180'
+        return resp
 
     @action(detail=False, methods=['get'])
     def exportar_kmz(self, request):
