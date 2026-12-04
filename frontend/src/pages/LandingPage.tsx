@@ -18,7 +18,11 @@ import {
   MapPin,
   X,
   Radio,
-  ArrowRight
+  ArrowRight,
+  Snowflake,
+  CloudLightning,
+  Sun,
+  Waves
 } from 'lucide-react';
 import './LandingPage.css';
 
@@ -226,6 +230,27 @@ export const LandingPage: React.FC = () => {
               <h1 className="lp-hero-brand-name">
                 WillAI
               </h1>
+              <div
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '7px',
+                  fontSize: '0.88rem',
+                  fontWeight: 600,
+                  color: '#fdba74',
+                  background: 'rgba(249, 115, 22, 0.12)',
+                  border: '1px solid rgba(249, 115, 22, 0.3)',
+                  padding: '5px 12px',
+                  borderRadius: '999px',
+                  marginBottom: '12px',
+                  letterSpacing: '0.01em'
+                }}
+              >
+                <Languages size={14} color="#fb923c" />
+                <span>
+                  From Southern Quechua <em>“willay”</em> — meaning <strong>“to warn / to alert”</strong>
+                </span>
+              </div>
               <div className="lp-hero-subtitle-block">
                 Space Intelligence & Machine Learning to Protect the{' '}
                 <span className="lp-hero-highlight">High Andes from Wildfires</span>
@@ -786,7 +811,80 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* 8. FOOTER */}
+      {/* 8. COMING SOON — MULTI-HAZARD ROADMAP FOR PARINACOCHAS */}
+      <section className="lp-section" style={{ paddingTop: 0 }}>
+        <div className="lp-section-header" style={{ marginBottom: '28px' }}>
+          <div className="lp-section-tag">Coming Soon • New Natural Disaster Modules</div>
+          <h2 className="lp-section-title">Upcoming Sections for Multi-Hazard Alerts in Parinacochas</h2>
+          <p className="lp-section-desc">
+            WillAI will soon launch dedicated monitoring and early-warning sections for additional natural disasters affecting Parinacochas, Ayacucho, Peru: huaycos (mudslides), frosts, thunderstorms, and droughts.
+          </p>
+        </div>
+
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))',
+            gap: '18px',
+            maxWidth: '1200px',
+            margin: '0 auto'
+          }}
+        >
+          <div className="lp-card" style={{ padding: '22px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
+              <Waves size={26} color="#f97316" />
+              <span style={{ fontSize: '0.68rem', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#fdba74', background: 'rgba(249, 115, 22, 0.14)', border: '1px solid rgba(249, 115, 22, 0.35)', padding: '3px 8px', borderRadius: '999px' }}>
+                Coming Soon
+              </span>
+            </div>
+            <h3 className="lp-card-title" style={{ marginBottom: '8px' }}>Huaycos (Mudslides)</h3>
+            <p className="lp-card-desc">
+              Rainfall threshold and ravine-slope monitoring to warn rural valleys before flash mudflows and landslides strike.
+            </p>
+          </div>
+
+          <div className="lp-card" style={{ padding: '22px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
+              <Snowflake size={26} color="#38bdf8" />
+              <span style={{ fontSize: '0.68rem', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#7dd3fc', background: 'rgba(56, 189, 248, 0.14)', border: '1px solid rgba(56, 189, 248, 0.35)', padding: '3px 8px', borderRadius: '999px' }}>
+                Coming Soon
+              </span>
+            </div>
+            <h3 className="lp-card-title" style={{ marginBottom: '8px' }}>Frosts (Heladas)</h3>
+            <p className="lp-card-desc">
+              Sub-zero nocturnal temperature forecasts to protect high-Andean crops, alpaca herds, and vulnerable households.
+            </p>
+          </div>
+
+          <div className="lp-card" style={{ padding: '22px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
+              <CloudLightning size={26} color="#a78bfa" />
+              <span style={{ fontSize: '0.68rem', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#c4b5fd', background: 'rgba(167, 139, 250, 0.14)', border: '1px solid rgba(167, 139, 250, 0.35)', padding: '3px 8px', borderRadius: '999px' }}>
+                Coming Soon
+              </span>
+            </div>
+            <h3 className="lp-card-title" style={{ marginBottom: '8px' }}>Thunderstorms</h3>
+            <p className="lp-card-desc">
+              Convective storm and lightning risk alerts across open altiplano pastures to reduce casualties and dry-lightning ignitions.
+            </p>
+          </div>
+
+          <div className="lp-card" style={{ padding: '22px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
+              <Sun size={26} color="#fbbf24" />
+              <span style={{ fontSize: '0.68rem', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#fde68a', background: 'rgba(251, 191, 36, 0.14)', border: '1px solid rgba(251, 191, 36, 0.35)', padding: '3px 8px', borderRadius: '999px' }}>
+                Coming Soon
+              </span>
+            </div>
+            <h3 className="lp-card-title" style={{ marginBottom: '8px' }}>Droughts</h3>
+            <p className="lp-card-desc">
+              Satellite vegetation and soil-moisture tracking to anticipate prolonged dry spells threatening bofedales and water security.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* 9. FOOTER */}
       <footer className="lp-footer">
         <div style={{ maxWidth: '1280px', margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
